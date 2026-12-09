@@ -1,0 +1,314 @@
+@startuml Kosmos_WMS_Diagrama_de_Paquetes
+!theme plain
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam ranksep 55
+skinparam nodesep 35
+
+title Kosmos WMS — Diagrama UML de Paquetes (Vista Lógica)
+
+' ============================================================================
+' 1. FRONTEND WEB (Laravel Blade + Vite / Alpine.js / Tailwind CSS)
+' ============================================================================
+package "Frontend Web (resources)" as frontend_web {
+    package "resources.views" as res_views
+    package "resources.js" as res_js
+    package "resources.css" as res_css
+}
+
+' ============================================================================
+' 2. APLICACIÓN MÓVIL FLUTTER (kosmos_mobile/lib)
+' ============================================================================
+package "Aplicación Móvil Flutter (kosmos_mobile/lib)" as mobile_app {
+    package "app (main / KosmosApp)" as mob_app
+    package "theme" as mob_theme
+
+    package "features (Módulos Funcionales)" as mob_features {
+        package "features.auth" as mob_f_auth
+        package "features.home" as mob_f_home
+        package "features.recepcion" as mob_f_recepcion
+        package "features.ubicacion" as mob_f_ubicacion
+        package "features.aforo" as mob_f_aforo
+        package "features.etiquetas" as mob_f_etiquetas
+        package "features.picking" as mob_f_picking
+    }
+
+    package "shared" as mob_shared {
+        package "shared.providers" as mob_shared_prov
+    }
+
+    package "core (Núcleo Técnico)" as mob_core {
+        package "core.widgets" as mob_c_widgets
+        package "core.network" as mob_c_network
+        package "core.config" as mob_c_config
+        package "core.security" as mob_c_security
+        package "core.printing" as mob_c_printing
+        package "core.scanner" as mob_c_scanner
+        package "core.models" as mob_c_models
+        package "core.errors" as mob_c_errors
+        package "core.utils" as mob_c_utils
+    }
+}
+
+' ============================================================================
+' 3. BACKEND LARAVEL (routes, bootstrap, app)
+' ============================================================================
+package "Backend Laravel" as backend {
+
+    package "Arranque y Enrutamiento" as layer_routing {
+        package "bootstrap" as be_bootstrap
+        package "routes" as be_routes
+    }
+
+    package "Capa HTTP / Presentación (App\\Http)" as layer_http {
+        package "App\\Http\\Middleware" as be_middleware
+        package "App\\Http\\Controllers\\Web" as be_ctrl_web
+        package "App\\Http\\Controllers\\Api\\V1" as be_ctrl_api
+        package "App\\Http\\Requests" as be_requests
+        package "App\\Http\\Resources\\Api\\V1" as be_resources
+    }
+
+    package "Capa de Autorización" as layer_authz {
+        package "App\\Policies" as be_policies
+    }
+
+    package "Capa de Servicios de Dominio (App\\Services)" as layer_services {
+        package "App\\Services\\Seguridad" as be_srv_seguridad
+        package "App\\Services\\Maestros" as be_srv_maestros
+        package "App\\Services\\Inbound" as be_srv_inbound
+        package "App\\Services\\Outbound" as be_srv_outbound
+        package "App\\Services\\Control" as be_srv_control
+        package "App\\Services\\Nucleo" as be_srv_nucleo
+    }
+
+    package "Capa de Exportación" as layer_exports {
+        package "App\\Exports" as be_exports
+    }
+
+    package "Capa de Dominio y Persistencia" as layer_domain {
+        package "App\\Models" as be_models
+        package "App\\Enums" as be_enums
+        package "App\\Exceptions" as be_exceptions
+        package "App\\Rules" as be_rules
+    }
+
+    package "Capa Transversal y Proveedores" as layer_support {
+        package "App\\Support" as be_support
+        package "App\\Providers" as be_providers
+    }
+}
+
+' ============================================================================
+' DEPENDENCIAS: FRONTEND WEB
+' ============================================================================
+res_views ..> res_js : "@vite"
+res_views ..> res_css : "@vite"
+res_views ..> be_support : "@use"
+res_views ..> be_enums : "@use"
+res_views ..> be_models : "@can / @use"
+res_views ..> be_srv_control : "@use"
+
+' ============================================================================
+' DEPENDENCIAS: COMUNICACIÓN MÓVIL -> BACKEND API
+' ============================================================================
+mob_c_network ..> be_routes : "HTTP/JSON /api/v1"
+
+' ============================================================================
+' DEPENDENCIAS: APLICACIÓN MÓVIL FLUTTER
+' ============================================================================
+mob_app ..> mob_theme
+mob_app ..> mob_shared_prov
+mob_app ..> mob_f_auth
+mob_app ..> mob_f_home
+mob_app ..> mob_f_recepcion
+mob_app ..> mob_f_ubicacion
+mob_app ..> mob_f_aforo
+mob_app ..> mob_f_etiquetas
+mob_app ..> mob_f_picking
+mob_app ..> mob_c_config
+mob_app ..> mob_c_network
+mob_app ..> mob_c_printing
+mob_app ..> mob_c_scanner
+mob_app ..> mob_c_security
+
+mob_shared_prov ..> mob_f_auth
+mob_shared_prov ..> mob_c_config
+mob_shared_prov ..> mob_c_errors
+mob_shared_prov ..> mob_c_security
+
+mob_f_auth ..> mob_shared_prov
+mob_f_auth ..> mob_theme
+mob_f_auth ..> mob_c_config
+mob_f_auth ..> mob_c_network
+mob_f_auth ..> mob_c_security
+mob_f_auth ..> mob_c_widgets
+
+mob_f_home ..> mob_shared_prov
+mob_f_home ..> mob_theme
+mob_f_home ..> mob_f_aforo
+mob_f_home ..> mob_f_picking
+mob_f_home ..> mob_f_recepcion
+mob_f_home ..> mob_c_errors
+mob_f_home ..> mob_c_models
+mob_f_home ..> mob_c_network
+mob_f_home ..> mob_c_scanner
+mob_f_home ..> mob_c_widgets
+
+mob_f_recepcion ..> mob_theme
+mob_f_recepcion ..> mob_c_errors
+mob_f_recepcion ..> mob_c_models
+mob_f_recepcion ..> mob_c_network
+mob_f_recepcion ..> mob_c_printing
+mob_f_recepcion ..> mob_c_scanner
+mob_f_recepcion ..> mob_c_utils
+mob_f_recepcion ..> mob_c_widgets
+
+mob_f_ubicacion ..> mob_theme
+mob_f_ubicacion ..> mob_f_home
+mob_f_ubicacion ..> mob_f_recepcion
+mob_f_ubicacion ..> mob_c_errors
+mob_f_ubicacion ..> mob_c_network
+mob_f_ubicacion ..> mob_c_scanner
+mob_f_ubicacion ..> mob_c_widgets
+
+mob_f_aforo ..> mob_theme
+mob_f_aforo ..> mob_c_errors
+mob_f_aforo ..> mob_c_models
+mob_f_aforo ..> mob_c_network
+mob_f_aforo ..> mob_c_printing
+mob_f_aforo ..> mob_c_scanner
+mob_f_aforo ..> mob_c_utils
+mob_f_aforo ..> mob_c_widgets
+
+mob_f_etiquetas ..> mob_theme
+mob_f_etiquetas ..> mob_f_home
+mob_f_etiquetas ..> mob_c_errors
+mob_f_etiquetas ..> mob_c_models
+mob_f_etiquetas ..> mob_c_network
+mob_f_etiquetas ..> mob_c_printing
+mob_f_etiquetas ..> mob_c_scanner
+mob_f_etiquetas ..> mob_c_widgets
+
+mob_f_picking ..> mob_theme
+mob_f_picking ..> mob_c_errors
+mob_f_picking ..> mob_c_models
+mob_f_picking ..> mob_c_network
+mob_f_picking ..> mob_c_scanner
+mob_f_picking ..> mob_c_utils
+mob_f_picking ..> mob_c_widgets
+
+mob_c_widgets ..> mob_theme
+mob_c_widgets ..> mob_shared_prov
+mob_c_widgets ..> mob_c_network
+mob_c_widgets ..> mob_c_printing
+mob_c_widgets ..> mob_c_scanner
+mob_c_widgets ..> mob_c_utils
+
+mob_c_network ..> mob_c_config
+mob_c_network ..> mob_c_errors
+mob_c_network ..> mob_c_security
+
+mob_c_config ..> mob_c_security
+mob_c_printing ..> mob_c_config
+mob_c_scanner ..> mob_theme
+
+' ============================================================================
+' DEPENDENCIAS: BACKEND LARAVEL
+' ============================================================================
+be_bootstrap ..> be_routes
+be_bootstrap ..> be_middleware
+be_bootstrap ..> be_exceptions
+be_bootstrap ..> be_enums
+be_bootstrap ..> be_support
+
+be_routes ..> be_ctrl_web
+be_routes ..> be_ctrl_api
+be_routes ..> be_models
+
+be_middleware ..> be_enums
+be_middleware ..> be_models
+be_middleware ..> be_support
+
+be_ctrl_web ..> res_views : "view()"
+be_ctrl_web ..> be_requests
+be_ctrl_web ..> be_exports
+be_ctrl_web ..> be_srv_seguridad
+be_ctrl_web ..> be_srv_maestros
+be_ctrl_web ..> be_srv_inbound
+be_ctrl_web ..> be_srv_outbound
+be_ctrl_web ..> be_srv_control
+be_ctrl_web ..> be_models
+be_ctrl_web ..> be_enums
+be_ctrl_web ..> be_exceptions
+be_ctrl_web ..> be_support
+
+be_ctrl_api ..> be_requests
+be_ctrl_api ..> be_resources
+be_ctrl_api ..> be_srv_seguridad
+be_ctrl_api ..> be_srv_inbound
+be_ctrl_api ..> be_srv_outbound
+be_ctrl_api ..> be_models
+be_ctrl_api ..> be_enums
+be_ctrl_api ..> be_exceptions
+
+be_requests ..> be_enums
+be_requests ..> be_models
+be_requests ..> be_srv_inbound
+be_requests ..> be_srv_nucleo
+
+be_resources ..> be_enums
+be_resources ..> be_models
+be_resources ..> be_srv_inbound
+be_resources ..> be_srv_outbound
+
+be_policies ..> be_models
+be_policies ..> be_enums
+be_policies ..> be_srv_inbound
+
+be_srv_seguridad ..> be_models
+be_srv_seguridad ..> be_enums
+be_srv_seguridad ..> be_exceptions
+
+be_srv_maestros ..> be_models
+be_srv_maestros ..> be_enums
+be_srv_maestros ..> be_exceptions
+
+be_srv_inbound ..> be_srv_nucleo
+be_srv_inbound ..> be_exports
+be_srv_inbound ..> be_models
+be_srv_inbound ..> be_enums
+be_srv_inbound ..> be_exceptions
+be_srv_inbound ..> be_support
+
+be_srv_outbound ..> be_srv_nucleo
+be_srv_outbound ..> be_models
+be_srv_outbound ..> be_enums
+be_srv_outbound ..> be_exceptions
+be_srv_outbound ..> be_support
+
+be_srv_control ..> be_srv_nucleo
+be_srv_control ..> be_models
+be_srv_control ..> be_enums
+be_srv_control ..> be_exceptions
+be_srv_control ..> be_support
+
+be_srv_nucleo ..> be_models
+be_srv_nucleo ..> be_enums
+be_srv_nucleo ..> be_exceptions
+be_srv_nucleo ..> be_support
+
+be_exports ..> be_models
+be_exports ..> be_enums
+be_exports ..> be_support
+
+be_models ..> be_enums
+be_models ..> be_exceptions
+be_models ..> be_srv_nucleo
+be_models ..> be_support
+
+be_exceptions ..> be_enums
+be_support ..> be_enums
+be_support ..> be_models
+
+@enduml

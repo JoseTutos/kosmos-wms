@@ -1,10 +1,18 @@
+# ============================
+# ENTORNOS Y CREDENCIALES
+# ============================
 *.log
 .DS_Store
 .env
 .env.backup
 .env.production
-.phpactor.json
-.phpunit.result.cache
+.env.local
+.env.*.local
+/auth.json
+
+# ============================
+# IDEs Y HERRAMIENTAS DE IA
+# ============================
 /.codex
 /.cursor/
 /.claude/
@@ -14,16 +22,64 @@
 /.phpunit.cache
 /.vscode
 /.zed
-/auth.json
+.phpactor.json
+_ide_helper.php
+.phpunit.result.cache
+CLAUDE.md
+AGENTS.md
+boost.json
+.mcp.json
+.npmrc
+
+# ============================
+# DEPENDENCIAS
+# ============================
 /node_modules
+/vendor
+Homestead.json
+Homestead.yaml
+Thumbs.db
+
+# ============================
+# LARAVEL - STORAGE Y CACHE
+# ============================
+/storage/*.key
+/storage/logs/*
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/pail
+!storage/framework/cache/.gitkeep
+!storage/framework/sessions/.gitkeep
+!storage/framework/views/.gitkeep
+!storage/logs/.gitkeep
+bootstrap/cache/*.php
+
+# ============================
+# BUILD Y ASSETS
+# ============================
 /public/build
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
-/storage/*.key
-/storage/pail
-/vendor
-_ide_helper.php
-Homestead.json
-Homestead.yaml
-Thumbs.db
+
+# ============================
+# FLUTTER (kosmos_mobile)
+# ============================
+kosmos_mobile/.dart_tool/
+kosmos_mobile/.flutter-plugins
+kosmos_mobile/.flutter-plugins-dependencies
+kosmos_mobile/.packages
+kosmos_mobile/build/
+kosmos_mobile/ios/Pods/
+kosmos_mobile/ios/.symlinks/
+kosmos_mobile/ios/Flutter/Flutter.framework
+kosmos_mobile/ios/Flutter/Flutter.podspec
+kosmos_mobile/ios/Flutter/Generated.xcconfig
+kosmos_mobile/android/.gradle/
+kosmos_mobile/android/app/build/
+kosmos_mobile/android/local.properties
+kosmos_mobile/android/gradle-wrapper.jar
+kosmos_mobile/.idea/
+kosmos_mobile/*.iml
+kosmos_mobile/.env
