@@ -68,6 +68,12 @@ final class UbicarMercanciaService
                 throw new ReglaNegocioException(CodigoError::PALLET_EN_AFORO, datos: ['pallet' => $pallet->codigo]);
             }
 
+            // I14 (Módulo 4): la reserva vive en la existencia de la bodega actual; con mercancía reservada el pallet no cambia de bodega
+            if ($pallet->bodega_id !== null && (int) $pallet->bodega_id !== (int) $bodega->id
+                && $pallet->bultos()->whereHas('detalles', fn ($q) => $q->where('bulto_detalles.cantidad_reservada', '>', 0))->exists()) {
+                throw new ReglaNegocioException(CodigoError::PALLET_CON_RESERVA, datos: ['pallet' => $pallet->codigo]);
+            }
+
             $origenId = $pallet->ubicar($bodega, $ubicacion, $datos['referencia'] ?? null);   // dominio: CERRADO/UBICADO, activos, RS-17
             $pallet->save();
 

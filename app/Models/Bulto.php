@@ -146,6 +146,25 @@ class Bulto extends Model
         $this->exigirEstado(EstadoBulto::EN_AFORO);
         $this->transicionar($this->pallet?->estado === EstadoPallet::UBICADO ? EstadoBulto::UBICADO : EstadoBulto::RECIBIDO);
     }
+    /**
+     * CUS-014 (P8, RS-68): después de guardar sus líneas despachadas. Si ninguna línea conserva saldo
+     * (recibida − despachada = 0) pasa a DESPACHADO y devuelve true. Con saldo conserva código, estado,
+     * pallet y ubicación, y devuelve false. El llamador hace save().
+     */
+    public function despachar(): bool
+    {
+        if (! in_array($this->estado, [EstadoBulto::RECIBIDO, EstadoBulto::UBICADO, EstadoBulto::AFORADO], true)) {
+            $this->exigirEstado(EstadoBulto::UBICADO);
+        }
+
+        if ($this->detalles()->whereColumn('cantidad_recibida', '>', 'cantidad_despachada')->exists()) {
+            return false;
+        }
+
+        $this->transicionar(EstadoBulto::DESPACHADO);
+
+        return true;
+    }
 
     private function exigirEstado(EstadoBulto $esperado): void
     {

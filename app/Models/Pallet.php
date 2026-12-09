@@ -161,6 +161,32 @@ class Pallet extends Model
         return $anterior;
     }
 
+     /**
+     * CUS-014 (P8): después de guardar sus bultos. Si todos los bultos no anulados están DESPACHADOS,
+     * pasa a DESPACHADO (deja de ocupar espacio) y devuelve true. Conserva bodega y ubicación como historia.
+     * El llamador hace save() y recalcula la ocupación de la bodega.
+     */
+    public function despachar(): bool
+    {
+        if ($this->estado !== EstadoPallet::UBICADO) {
+            throw new ReglaNegocioException(CodigoError::PALLET_ESTADO_INVALIDO, 'Solo sale mercancía de un pallet ubicado.', [
+                'pallet' => $this->codigo, 'estado' => $this->estado->value,
+            ]);
+        }
+
+        $quedan = $this->bultos()
+            ->whereNotIn('estado', [EstadoBulto::DESPACHADO->value, EstadoBulto::ANULADO->value])
+            ->exists();
+
+        if ($quedan) {
+            return false;
+        }
+
+        $this->transicionar(EstadoPallet::DESPACHADO);
+
+        return true;
+    }
+
     private function exigirAbierto(): void
     {
         if (! $this->estaAbierto()) {

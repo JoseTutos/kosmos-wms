@@ -148,6 +148,49 @@ final class MovimientoService
         return $this->registrar(TipoMovimiento::AJUSTE, $linea, Milesimas::texto($tipo->signo() * $milesimas), $bodegaId, $estado, $usuario, $documentoRef);
     }
 
+    /**
+     * CUS-013 (N1, O9): reserva en existencias de la bodega del pallet. No es un movimiento del kardex.
+     * El llamador ya aplicó BultoDetalle::reservar() y guarda la línea.
+     */
+    public function reservar(BultoDetalle $linea, int $bodegaId, string|int $cantidad): void
+    {
+        $this->exigirTransaccion();
+        $this->inventario->reservar($linea, $bodegaId, $this->positiva($cantidad));
+    }
+
+    /** O11, P9: libera la reserva. El llamador ya aplicó BultoDetalle::liberarReserva() y guarda la línea. */
+    public function liberarReserva(BultoDetalle $linea, int $bodegaId, string|int $cantidad): void
+    {
+        $this->exigirTransaccion();
+        $this->inventario->reservar($linea, $bodegaId, -$this->positiva($cantidad));
+    }
+
+    /**
+     * CUS-014 (N2, P7): libera la reserva y registra una fila DESPACHO (−q en LEGALIZADA) en la bodega del pallet.
+     * Primero la reserva, para no chocar con la regla legalizada ≥ reservada.
+     * El llamador ya aplicó BultoDetalle::despachar() y guarda la línea.
+     */
+    public function despachar(BultoDetalle $linea, string|int $cantidad, int $bodegaId, User $usuario, string $documentoRef): Movimiento
+    {
+        $this->exigirTransaccion();
+
+        $q = $this->positiva($cantidad);
+        $this->inventario->reservar($linea, $bodegaId, -$q);
+
+        return $this->registrar(TipoMovimiento::DESPACHO, $linea, Milesimas::texto(-$q), $bodegaId, EstadoLegal::LEGALIZADA, $usuario, $documentoRef);
+    }
+
+    /** @return int milésimas (> 0) */
+    private function positiva(string|int $cantidad): int
+    {
+        $milesimas = Milesimas::de($cantidad);
+
+        if ($milesimas <= 0) {
+            throw new ReglaNegocioException(CodigoError::CANTIDAD_INVALIDA);
+        }
+
+        return $milesimas;
+    }
 
     private function exigirTransaccion(): void
     {

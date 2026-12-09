@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\V1\PalletController;
 use App\Http\Controllers\Api\V1\RecepcionController;
 use App\Http\Controllers\Api\V1\UbicarController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\V1\PickingController;
 
 Route::prefix('v1')->name('api.v1.')->group(function () {
 
@@ -70,7 +71,14 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('aforos/{aforo}/conteos', [ApiAforoController::class, 'conteos'])->name('aforos.conteos');
             Route::post('aforos/{aforo}/seriales', [ApiAforoController::class, 'seriales'])->name('aforos.seriales');
 
-            // CUS-014 Picking:    Route::post('picking/{orden}/escanear', ...);
+             // CUS-014 Picking (P1–P7, P14): un operario por orden; todo POST con Idempotency-Key
+            Route::get('picking', [PickingController::class, 'index'])->name('picking.index');
+            Route::get('picking/{orden}', [PickingController::class, 'show'])->name('picking.show');
+            Route::post('picking/{orden}/tomar', [PickingController::class, 'tomar'])->name('picking.tomar');
+            Route::post('picking/{orden}/escanear', [PickingController::class, 'escanear'])->name('picking.escanear');
+            Route::post('picking/{orden}/confirmar', [PickingController::class, 'confirmar'])->name('picking.confirmar');
+            Route::post('picking/{orden}/finalizar', [PickingController::class, 'finalizar'])->name('picking.finalizar');
+            Route::get('picking/{orden}/nota', [PickingController::class, 'nota'])->name('picking.nota');   // P12: el mismo PDF
         });
     });
 });

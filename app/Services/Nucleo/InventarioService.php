@@ -55,4 +55,41 @@ final class InventarioService
 
         return $existencia;
     }
+
+    /**
+     * Módulo 4 (N1, RS-49): suma (reserva) o resta (libera) milésimas en cantidad_reservada.
+     * Bloquea la fila (FOR UPDATE). La reservada nunca baja de 0 ni supera la legalizada.
+     * No crea fila: sin existencia legalizada no hay qué reservar.
+     */
+    public function reservar(BultoDetalle $linea, int $bodegaId, int $deltaMilesimas): Existencia
+    {
+        $linea->loadMissing('bl:id,cliente_id,numero_bl');
+
+        $existencia = Existencia::query()->where([
+            'cliente_id'  => $linea->bl->cliente_id,
+            'producto_id' => $linea->producto_id,
+            'bodega_id'   => $bodegaId,
+            'bl_id'       => $linea->bl_id,
+        ])->lockForUpdate()->first();
+
+        $reservada = $existencia ? Milesimas::de($existencia->cantidad_reservada) : 0;
+        $legalizada = $existencia ? Milesimas::de($existencia->cantidad_legalizada) : 0;
+        $nueva = $reservada + $deltaMilesimas;
+
+        if ($existencia === null || $nueva < 0 || $nueva > $legalizada) {
+            throw new ReglaNegocioException(CodigoError::EXISTENCIA_INSUFICIENTE, datos: [
+                'bl'         => $linea->bl->numero_bl,
+                'bodega_id'  => $bodegaId,
+                'estado'     => 'RESERVADA',
+                'disponible' => Milesimas::texto($deltaMilesimas >= 0 ? $legalizada - $reservada : $reservada),
+                'solicitado' => Milesimas::texto(abs($deltaMilesimas)),
+            ]);
+        }
+
+        $existencia->cantidad_reservada = Milesimas::texto($nueva);
+        $existencia->save();
+
+        return $existencia;
+    }
+
 }

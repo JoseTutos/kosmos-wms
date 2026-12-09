@@ -1,0 +1,1192 @@
+{
+  "info": {
+    "name": "Kosmos v1 · Picking (CUS-014)",
+    "description": "Carpeta Picking para importar junto a kosmos-v1. Todas las rutas exigen token de OPERARIO con la clave ya cambiada. Los POST exigen Idempotency-Key (UUID). Los rechazos de negocio son 422 { codigo, mensaje, datos }.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Picking",
+      "item": [
+        {
+          "name": "Listado de órdenes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/picking",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "picking"
+              ]
+            },
+            "description": "P2: PENDIENTE_PICKING + las EN_PICKING del operario. Paginado de 30 (data, links, meta)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/picking",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "picking"
+                  ]
+                },
+                "description": "P2: PENDIENTE_PICKING + las EN_PICKING del operario. Paginado de 30 (data, links, meta)."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 5,\n      \"consecutivo\": \"OS-2026-00005\",\n      \"estado\": \"EN_PICKING\",\n      \"estado_etiqueta\": \"En picking\",\n      \"cliente\": {\n        \"codigo_corto\": \"ACME\",\n        \"razon_social\": \"Acme Importaciones S.A.S.\"\n      },\n      \"destinatario\": \"Ferretería Central S.A.S.\",\n      \"fecha_estimada\": \"2026-11-26\",\n      \"operario\": {\n        \"id\": 9,\n        \"nombre\": \"Operario Uno\"\n      },\n      \"tomada_at\": \"2026-11-25T14:10:00-05:00\",\n      \"despachado_at\": null,\n      \"nota_disponible\": false,\n      \"avance\": {\n        \"lineas_total\": 3,\n        \"lineas_completas\": 1,\n        \"lineas_cortas\": 0,\n        \"puede_finalizar\": false\n      }\n    }\n  ],\n  \"links\": {},\n  \"meta\": {\n    \"current_page\": 1,\n    \"per_page\": 30,\n    \"total\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ver orden (ruta)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/picking/{{orden_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "picking",
+                "{{orden_id}}"
+              ]
+            },
+            "description": "P4: tarjetas por BL; líneas en orden de ruta (bodega → ubicación → pallet → bulto)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/picking/{{orden_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "picking",
+                    "{{orden_id}}"
+                  ]
+                },
+                "description": "P4: tarjetas por BL; líneas en orden de ruta (bodega → ubicación → pallet → bulto)."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 5,\n    \"consecutivo\": \"OS-2026-00005\",\n    \"estado\": \"EN_PICKING\",\n    \"estado_etiqueta\": \"En picking\",\n    \"cliente\": {\n      \"codigo_corto\": \"ACME\",\n      \"razon_social\": \"Acme Importaciones S.A.S.\"\n    },\n    \"destinatario\": \"Ferretería Central S.A.S.\",\n    \"fecha_estimada\": \"2026-11-26\",\n    \"operario\": {\n      \"id\": 9,\n      \"nombre\": \"Operario Uno\"\n    },\n    \"tomada_at\": \"2026-11-25T14:10:00-05:00\",\n    \"despachado_at\": null,\n    \"nota_disponible\": false,\n    \"avance\": {\n      \"lineas_total\": 3,\n      \"lineas_completas\": 1,\n      \"lineas_cortas\": 0,\n      \"puede_finalizar\": false\n    },\n    \"bls\": [\n      {\n        \"bl_id\": 3,\n        \"numero_bl\": \"MSCU1234567\",\n        \"lineas_total\": 3,\n        \"lineas_completas\": 1,\n        \"lineas\": [\n          {\n            \"id\": 12,\n            \"tipo\": \"COMPLETO\",\n            \"bulto\": \"BUL-251120-0007\",\n            \"pallet\": \"PLT-251120-0002\",\n            \"bodega\": \"B01\",\n            \"ubicacion\": \"A-03\",\n            \"sku\": \"ACME-00012\",\n            \"descripcion\": \"Válvula de bola 1/2\\\"\",\n            \"unidad\": \"UND\",\n            \"solicitada\": \"10.000\",\n            \"confirmada\": \"10.000\",\n            \"pendiente\": \"0.000\",\n            \"completa\": true,\n            \"corta\": false,\n            \"cantidad_sugerida\": null,\n            \"seriales\": null,\n            \"seriales_total\": 0\n          },\n          {\n            \"id\": 13,\n            \"tipo\": \"PARCIAL\",\n            \"bulto\": \"BUL-251120-0008\",\n            \"pallet\": \"PLT-251120-0002\",\n            \"bodega\": \"B01\",\n            \"ubicacion\": \"A-03\",\n            \"sku\": \"ACME-00012\",\n            \"descripcion\": \"Válvula de bola 1/2\\\"\",\n            \"unidad\": \"UND\",\n            \"solicitada\": \"4.000\",\n            \"confirmada\": \"0.000\",\n            \"pendiente\": \"4.000\",\n            \"completa\": false,\n            \"corta\": false,\n            \"cantidad_sugerida\": \"4.000\",\n            \"seriales\": null,\n            \"seriales_total\": 0\n          }\n        ]\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "422 ORDEN_TOMADA",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/picking/{{orden_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "picking",
+                    "{{orden_id}}"
+                  ]
+                },
+                "description": "P4: tarjetas por BL; líneas en orden de ruta (bodega → ubicación → pallet → bulto)."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"ORDEN_TOMADA\",\n  \"mensaje\": \"Otro operario está haciendo el picking de esta orden.\",\n  \"datos\": {\n    \"orden\": \"OS-2026-00005\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Tomar orden",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "UUID nuevo por cada intención del operario; el mismo solo en reintentos automáticos (D13)."
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/picking/{{orden_id}}/tomar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "picking",
+                "{{orden_id}}",
+                "tomar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "description": "P2: la orden queda EN_PICKING a nombre del operario. Repetirlo el mismo operario no cambia nada."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "description": "UUID nuevo por cada intención del operario; el mismo solo en reintentos automáticos (D13)."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/picking/{{orden_id}}/tomar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "picking",
+                    "{{orden_id}}",
+                    "tomar"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                },
+                "description": "P2: la orden queda EN_PICKING a nombre del operario. Repetirlo el mismo operario no cambia nada."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 5,\n    \"consecutivo\": \"OS-2026-00005\",\n    \"estado\": \"EN_PICKING\",\n    \"estado_etiqueta\": \"En picking\",\n    \"cliente\": {\n      \"codigo_corto\": \"ACME\",\n      \"razon_social\": \"Acme Importaciones S.A.S.\"\n    },\n    \"destinatario\": \"Ferretería Central S.A.S.\",\n    \"fecha_estimada\": \"2026-11-26\",\n    \"operario\": {\n      \"id\": 9,\n      \"nombre\": \"Operario Uno\"\n    },\n    \"tomada_at\": \"2026-11-25T14:10:00-05:00\",\n    \"despachado_at\": null,\n    \"nota_disponible\": false,\n    \"avance\": {\n      \"lineas_total\": 3,\n      \"lineas_completas\": 1,\n      \"lineas_cortas\": 0,\n      \"puede_finalizar\": false\n    },\n    \"bls\": [\n      {\n        \"bl_id\": 3,\n        \"numero_bl\": \"MSCU1234567\",\n        \"lineas_total\": 3,\n        \"lineas_completas\": 1,\n        \"lineas\": [\n          {\n            \"id\": 12,\n            \"tipo\": \"COMPLETO\",\n            \"bulto\": \"BUL-251120-0007\",\n            \"pallet\": \"PLT-251120-0002\",\n            \"bodega\": \"B01\",\n            \"ubicacion\": \"A-03\",\n            \"sku\": \"ACME-00012\",\n            \"descripcion\": \"Válvula de bola 1/2\\\"\",\n            \"unidad\": \"UND\",\n            \"solicitada\": \"10.000\",\n            \"confirmada\": \"10.000\",\n            \"pendiente\": \"0.000\",\n            \"completa\": true,\n            \"corta\": false,\n            \"cantidad_sugerida\": null,\n            \"seriales\": null,\n            \"seriales_total\": 0\n          },\n          {\n            \"id\": 13,\n            \"tipo\": \"PARCIAL\",\n            \"bulto\": \"BUL-251120-0008\",\n            \"pallet\": \"PLT-251120-0002\",\n            \"bodega\": \"B01\",\n            \"ubicacion\": \"A-03\",\n            \"sku\": \"ACME-00012\",\n            \"descripcion\": \"Válvula de bola 1/2\\\"\",\n            \"unidad\": \"UND\",\n            \"solicitada\": \"4.000\",\n            \"confirmada\": \"0.000\",\n            \"pendiente\": \"4.000\",\n            \"completa\": false,\n            \"corta\": false,\n            \"cantidad_sugerida\": \"4.000\",\n            \"seriales\": null,\n            \"seriales_total\": 0\n          }\n        ]\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "422 ORDEN_TOMADA",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "description": "UUID nuevo por cada intención del operario; el mismo solo en reintentos automáticos (D13)."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/picking/{{orden_id}}/tomar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "picking",
+                    "{{orden_id}}",
+                    "tomar"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                },
+                "description": "P2: la orden queda EN_PICKING a nombre del operario. Repetirlo el mismo operario no cambia nada."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"ORDEN_TOMADA\",\n  \"mensaje\": \"Otro operario está haciendo el picking de esta orden.\",\n  \"datos\": {\n    \"orden\": \"OS-2026-00005\",\n    \"operario_id\": 9\n  }\n}"
+            },
+            {
+              "name": "428 sin Idempotency-Key",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "description": "UUID nuevo por cada intención del operario; el mismo solo en reintentos automáticos (D13)."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/picking/{{orden_id}}/tomar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "picking",
+                    "{{orden_id}}",
+                    "tomar"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                },
+                "description": "P2: la orden queda EN_PICKING a nombre del operario. Repetirlo el mismo operario no cambia nada."
+              },
+              "status": "Precondition Required",
+              "code": 428,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"IDEMPOTENCIA_CLAVE_REQUERIDA\",\n  \"mensaje\": \"(mensaje de CodigoError::IDEMPOTENCIA_CLAVE_REQUERIDA)\",\n  \"datos\": {}\n}"
+            }
+          ]
+        },
+        {
+          "name": "Escanear",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "UUID nuevo por cada intención del operario; el mismo solo en reintentos automáticos (D13)."
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/picking/{{orden_id}}/escanear",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "picking",
+                "{{orden_id}}",
+                "escanear"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"BUL-251120-0007\"}"
+            },
+            "description": "P5. PLT: confirma todo si sus bultos salen COMPLETOS; si no, PALLET_MIXTO. BUL COMPLETO: confirma. BUL con PARCIAL/SERIAL: resultado SELECCIONAR (la app muestra las líneas). Serial: confirma ese serial."
+          },
+          "response": [
+            {
+              "name": "200 CONFIRMADO (bulto completo)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "description": "UUID nuevo por cada intención del operario; el mismo solo en reintentos automáticos (D13)."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/picking/{{orden_id}}/escanear",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "picking",
+                    "{{orden_id}}",
+                    "escanear"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"codigo\": \"BUL-251120-0007\"}"
+                },
+                "description": "P5. PLT: confirma todo si sus bultos salen COMPLETOS; si no, PALLET_MIXTO. BUL COMPLETO: confirma. BUL con PARCIAL/SERIAL: resultado SELECCIONAR (la app muestra las líneas). Serial: confirma ese serial."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"resultado\": \"CONFIRMADO\",\n    \"tipo\": \"BULTO\",\n    \"codigo\": \"BUL-251120-0007\",\n    \"mensaje\": \"BUL-251120-0007 confirmado completo.\",\n    \"lineas\": [\n      {\n        \"id\": 12,\n        \"tipo\": \"COMPLETO\",\n        \"bulto\": \"BUL-251120-0007\",\n        \"pallet\": \"PLT-251120-0002\",\n        \"bodega\": \"B01\",\n        \"ubicacion\": \"A-03\",\n        \"sku\": \"ACME-00012\",\n        \"descripcion\": \"Válvula de bola 1/2\\\"\",\n        \"unidad\": \"UND\",\n        \"solicitada\": \"10.000\",\n        \"confirmada\": \"10.000\",\n        \"pendiente\": \"0.000\",\n        \"completa\": true,\n        \"corta\": false,\n        \"cantidad_sugerida\": null,\n        \"seriales\": null,\n        \"seriales_total\": 0\n      }\n    ],\n    \"avance\": {\n      \"lineas_total\": 3,\n      \"lineas_completas\": 1,\n      \"lineas_cortas\": 0,\n      \"puede_finalizar\": false\n    }\n  }\n}"
+            },
+            {
+              "name": "200 SELECCIONAR (bulto con línea PARCIAL)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "description": "UUID nuevo por cada intención del operario; el mismo solo en reintentos automáticos (D13)."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/picking/{{orden_id}}/escanear",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "picking",
+                    "{{orden_id}}",
+                    "escanear"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"codigo\": \"BUL-251120-0008\"}"
+                },
+                "description": "P5. PLT: confirma todo si sus bultos salen COMPLETOS; si no, PALLET_MIXTO. BUL COMPLETO: confirma. BUL con PARCIAL/SERIAL: resultado SELECCIONAR (la app muestra las líneas). Serial: confirma ese serial."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"resultado\": \"SELECCIONAR\",\n    \"tipo\": \"BULTO\",\n    \"codigo\": \"BUL-251120-0008\",\n    \"mensaje\": \"BUL-251120-0008: confirme la cantidad o escanee los seriales de cada línea.\",\n    \"lineas\": [\n      {\n        \"id\": 13,\n        \"tipo\": \"PARCIAL\",\n        \"bulto\": \"BUL-251120-0008\",\n        \"pallet\": \"PLT-251120-0002\",\n        \"bodega\": \"B01\",\n        \"ubicacion\": \"A-03\",\n        \"sku\": \"ACME-00012\",\n        \"descripcion\": \"Válvula de bola 1/2\\\"\",\n        \"unidad\": \"UND\",\n        \"solicitada\": \"4.000\",\n        \"confirmada\": \"0.000\",\n        \"pendiente\": \"4.000\",\n        \"completa\": false,\n        \"corta\": false,\n        \"cantidad_sugerida\": \"4.000\",\n        \"seriales\": null,\n        \"seriales_total\": 0\n      }\n    ],\n    \"avance\": {\n      \"lineas_total\": 3,\n      \"lineas_completas\": 1,\n      \"lineas_cortas\": 0,\n      \"puede_finalizar\": false\n    }\n  }\n}"
+            },
+            {
+              "name": "422 PALLET_MIXTO",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "description": "UUID nuevo por cada intención del operario; el mismo solo en reintentos automáticos (D13)."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/picking/{{orden_id}}/escanear",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "picking",
+                    "{{orden_id}}",
+                    "escanear"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"codigo\": \"PLT-251120-0002\"}"
+                },
+                "description": "P5. PLT: confirma todo si sus bultos salen COMPLETOS; si no, PALLET_MIXTO. BUL COMPLETO: confirma. BUL con PARCIAL/SERIAL: resultado SELECCIONAR (la app muestra las líneas). Serial: confirma ese serial."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"PALLET_MIXTO\",\n  \"mensaje\": \"El pallet tiene bultos que no salen completos: escanee uno por uno los bultos de la orden.\",\n  \"datos\": {\n    \"pallet\": \"PLT-251120-0002\",\n    \"bultos\": [\n      \"BUL-251120-0007\",\n      \"BUL-251120-0008\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "422 ESCANEO_NO_EN_ORDEN",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "description": "UUID nuevo por cada intención del operario; el mismo solo en reintentos automáticos (D13)."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/picking/{{orden_id}}/escanear",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "picking",
+                    "{{orden_id}}",
+                    "escanear"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"codigo\": \"BUL-251120-0099\"}"
+                },
+                "description": "P5. PLT: confirma todo si sus bultos salen COMPLETOS; si no, PALLET_MIXTO. BUL COMPLETO: confirma. BUL con PARCIAL/SERIAL: resultado SELECCIONAR (la app muestra las líneas). Serial: confirma ese serial."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"ESCANEO_NO_EN_ORDEN\",\n  \"mensaje\": \"BUL-251120-0099: El código escaneado no está en esta orden.\",\n  \"datos\": {\n    \"codigo\": \"BUL-251120-0099\"\n  }\n}"
+            },
+            {
+              "name": "422 ESCANEO_YA_CONFIRMADO",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "description": "UUID nuevo por cada intención del operario; el mismo solo en reintentos automáticos (D13)."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/picking/{{orden_id}}/escanear",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "picking",
+                    "{{orden_id}}",
+                    "escanear"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"codigo\": \"BUL-251120-0007\"}"
+                },
+                "description": "P5. PLT: confirma todo si sus bultos salen COMPLETOS; si no, PALLET_MIXTO. BUL COMPLETO: confirma. BUL con PARCIAL/SERIAL: resultado SELECCIONAR (la app muestra las líneas). Serial: confirma ese serial."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"ESCANEO_YA_CONFIRMADO\",\n  \"mensaje\": \"BUL-251120-0007: Ese código ya fue confirmado.\",\n  \"datos\": {\n    \"codigo\": \"BUL-251120-0007\"\n  }\n}"
+            },
+            {
+              "name": "422 ESCANEO_YA_DESPACHADO",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "description": "UUID nuevo por cada intención del operario; el mismo solo en reintentos automáticos (D13)."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/picking/{{orden_id}}/escanear",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "picking",
+                    "{{orden_id}}",
+                    "escanear"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"codigo\": \"BUL-251118-0003\"}"
+                },
+                "description": "P5. PLT: confirma todo si sus bultos salen COMPLETOS; si no, PALLET_MIXTO. BUL COMPLETO: confirma. BUL con PARCIAL/SERIAL: resultado SELECCIONAR (la app muestra las líneas). Serial: confirma ese serial."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"ESCANEO_YA_DESPACHADO\",\n  \"mensaje\": \"BUL-251118-0003: Ese bulto o serial ya fue despachado.\",\n  \"datos\": {\n    \"codigo\": \"BUL-251118-0003\"\n  }\n}"
+            },
+            {
+              "name": "422 LINEA_TIPO_INVALIDO (serial de un bulto COMPLETO)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "description": "UUID nuevo por cada intención del operario; el mismo solo en reintentos automáticos (D13)."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/picking/{{orden_id}}/escanear",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "picking",
+                    "{{orden_id}}",
+                    "escanear"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"codigo\": \"ACME-00012-0003\"}"
+                },
+                "description": "P5. PLT: confirma todo si sus bultos salen COMPLETOS; si no, PALLET_MIXTO. BUL COMPLETO: confirma. BUL con PARCIAL/SERIAL: resultado SELECCIONAR (la app muestra las líneas). Serial: confirma ese serial."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"LINEA_TIPO_INVALIDO\",\n  \"mensaje\": \"El serial ACME-00012-0003 sale con el bulto completo: escanee el bulto BUL-251120-0007.\",\n  \"datos\": {\n    \"serial\": \"ACME-00012-0003\",\n    \"bulto\": \"BUL-251120-0007\"\n  }\n}"
+            },
+            {
+              "name": "422 ORDEN_NO_ASIGNADA",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "description": "UUID nuevo por cada intención del operario; el mismo solo en reintentos automáticos (D13)."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/picking/{{orden_id}}/escanear",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "picking",
+                    "{{orden_id}}",
+                    "escanear"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"codigo\": \"BUL-251120-0007\"}"
+                },
+                "description": "P5. PLT: confirma todo si sus bultos salen COMPLETOS; si no, PALLET_MIXTO. BUL COMPLETO: confirma. BUL con PARCIAL/SERIAL: resultado SELECCIONAR (la app muestra las líneas). Serial: confirma ese serial."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"ORDEN_NO_ASIGNADA\",\n  \"mensaje\": \"La orden no está asignada a usted.\",\n  \"datos\": {\n    \"orden\": \"OS-2026-00005\"\n  }\n}"
+            },
+            {
+              "name": "422 VALIDACION",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "description": "UUID nuevo por cada intención del operario; el mismo solo en reintentos automáticos (D13)."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/picking/{{orden_id}}/escanear",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "picking",
+                    "{{orden_id}}",
+                    "escanear"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"codigo\": \"\"}"
+                },
+                "description": "P5. PLT: confirma todo si sus bultos salen COMPLETOS; si no, PALLET_MIXTO. BUL COMPLETO: confirma. BUL con PARCIAL/SERIAL: resultado SELECCIONAR (la app muestra las líneas). Serial: confirma ese serial."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"VALIDACION\",\n  \"mensaje\": \"El campo código escaneado es obligatorio.\",\n  \"errores\": {\n    \"codigo\": [\n      \"El campo código escaneado es obligatorio.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Confirmar cantidad (PARCIAL)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "UUID nuevo por cada intención del operario; el mismo solo en reintentos automáticos (D13)."
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/picking/{{orden_id}}/confirmar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "picking",
+                "{{orden_id}}",
+                "confirmar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"detalle_id\": 13, \"cantidad\": \"3\"}"
+            },
+            "description": "P5, P6: cantidad de una línea PARCIAL. Puede ser menor (la línea queda corta y exige cierre parcial del Supervisor); se corrige confirmando otra vez."
+          },
+          "response": [
+            {
+              "name": "200 OK (línea corta)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "description": "UUID nuevo por cada intención del operario; el mismo solo en reintentos automáticos (D13)."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/picking/{{orden_id}}/confirmar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "picking",
+                    "{{orden_id}}",
+                    "confirmar"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"detalle_id\": 13, \"cantidad\": \"3\"}"
+                },
+                "description": "P5, P6: cantidad de una línea PARCIAL. Puede ser menor (la línea queda corta y exige cierre parcial del Supervisor); se corrige confirmando otra vez."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"linea\": {\n      \"id\": 13,\n      \"tipo\": \"PARCIAL\",\n      \"bulto\": \"BUL-251120-0008\",\n      \"pallet\": \"PLT-251120-0002\",\n      \"bodega\": \"B01\",\n      \"ubicacion\": \"A-03\",\n      \"sku\": \"ACME-00012\",\n      \"descripcion\": \"Válvula de bola 1/2\\\"\",\n      \"unidad\": \"UND\",\n      \"solicitada\": \"4.000\",\n      \"confirmada\": \"3.000\",\n      \"pendiente\": \"1.000\",\n      \"completa\": false,\n      \"corta\": true,\n      \"cantidad_sugerida\": \"4.000\",\n      \"seriales\": null,\n      \"seriales_total\": 0\n    },\n    \"avance\": {\n      \"lineas_total\": 3,\n      \"lineas_completas\": 1,\n      \"lineas_cortas\": 1,\n      \"puede_finalizar\": false\n    }\n  }\n}"
+            },
+            {
+              "name": "422 CANTIDAD_SUPERA_SOLICITADA",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "description": "UUID nuevo por cada intención del operario; el mismo solo en reintentos automáticos (D13)."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/picking/{{orden_id}}/confirmar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "picking",
+                    "{{orden_id}}",
+                    "confirmar"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"detalle_id\": 13, \"cantidad\": \"5\"}"
+                },
+                "description": "P5, P6: cantidad de una línea PARCIAL. Puede ser menor (la línea queda corta y exige cierre parcial del Supervisor); se corrige confirmando otra vez."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"CANTIDAD_SUPERA_SOLICITADA\",\n  \"mensaje\": \"La cantidad confirmada supera la solicitada.\",\n  \"datos\": {\n    \"detalle\": 13,\n    \"bulto_detalle_id\": 40,\n    \"tipo\": \"PARCIAL\",\n    \"confirmada\": \"5.000\",\n    \"solicitada\": \"4.000\"\n  }\n}"
+            },
+            {
+              "name": "422 CANTIDAD_NO_ENTERA",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "description": "UUID nuevo por cada intención del operario; el mismo solo en reintentos automáticos (D13)."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/picking/{{orden_id}}/confirmar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "picking",
+                    "{{orden_id}}",
+                    "confirmar"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"detalle_id\": 13, \"cantidad\": \"2.5\"}"
+                },
+                "description": "P5, P6: cantidad de una línea PARCIAL. Puede ser menor (la línea queda corta y exige cierre parcial del Supervisor); se corrige confirmando otra vez."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"CANTIDAD_NO_ENTERA\",\n  \"mensaje\": \"(mensaje de CodigoError::CANTIDAD_NO_ENTERA)\",\n  \"datos\": {\n    \"linea\": 40,\n    \"solicitada\": \"2.500\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Finalizar despacho",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "UUID nuevo por cada intención del operario; el mismo solo en reintentos automáticos (D13)."
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/picking/{{orden_id}}/finalizar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "picking",
+                "{{orden_id}}",
+                "finalizar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "description": "P7: con todo confirmado. Registra el despacho por BL (irreversible, RS-69). La Nota de Entrega llega en el Paso 4."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "description": "UUID nuevo por cada intención del operario; el mismo solo en reintentos automáticos (D13)."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/picking/{{orden_id}}/finalizar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "picking",
+                    "{{orden_id}}",
+                    "finalizar"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                },
+                "description": "P7: con todo confirmado. Registra el despacho por BL (irreversible, RS-69). La Nota de Entrega llega en el Paso 4."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 5,\n    \"consecutivo\": \"OS-2026-00005\",\n    \"estado\": \"DESPACHADO\",\n    \"estado_etiqueta\": \"Despachada\",\n    \"cliente\": {\n      \"codigo_corto\": \"ACME\",\n      \"razon_social\": \"Acme Importaciones S.A.S.\"\n    },\n    \"destinatario\": \"Ferretería Central S.A.S.\",\n    \"fecha_estimada\": \"2026-11-26\",\n    \"operario\": {\n      \"id\": 9,\n      \"nombre\": \"Operario Uno\"\n    },\n    \"tomada_at\": \"2026-11-25T14:10:00-05:00\",\n    \"despachado_at\": \"2026-11-25T15:02:00-05:00\",\n    \"nota_disponible\": false,\n    \"avance\": {\n      \"lineas_total\": 3,\n      \"lineas_completas\": 3,\n      \"lineas_cortas\": 0,\n      \"puede_finalizar\": true\n    },\n    \"bls\": [\n      {\n        \"bl_id\": 3,\n        \"numero_bl\": \"MSCU1234567\",\n        \"lineas_total\": 3,\n        \"lineas_completas\": 1,\n        \"lineas\": [\n          {\n            \"id\": 12,\n            \"tipo\": \"COMPLETO\",\n            \"bulto\": \"BUL-251120-0007\",\n            \"pallet\": \"PLT-251120-0002\",\n            \"bodega\": \"B01\",\n            \"ubicacion\": \"A-03\",\n            \"sku\": \"ACME-00012\",\n            \"descripcion\": \"Válvula de bola 1/2\\\"\",\n            \"unidad\": \"UND\",\n            \"solicitada\": \"10.000\",\n            \"confirmada\": \"10.000\",\n            \"pendiente\": \"0.000\",\n            \"completa\": true,\n            \"corta\": false,\n            \"cantidad_sugerida\": null,\n            \"seriales\": null,\n            \"seriales_total\": 0\n          },\n          {\n            \"id\": 13,\n            \"tipo\": \"PARCIAL\",\n            \"bulto\": \"BUL-251120-0008\",\n            \"pallet\": \"PLT-251120-0002\",\n            \"bodega\": \"B01\",\n            \"ubicacion\": \"A-03\",\n            \"sku\": \"ACME-00012\",\n            \"descripcion\": \"Válvula de bola 1/2\\\"\",\n            \"unidad\": \"UND\",\n            \"solicitada\": \"4.000\",\n            \"confirmada\": \"0.000\",\n            \"pendiente\": \"4.000\",\n            \"completa\": false,\n            \"corta\": false,\n            \"cantidad_sugerida\": \"4.000\",\n            \"seriales\": null,\n            \"seriales_total\": 0\n          }\n        ]\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "422 ORDEN_INCOMPLETA",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "description": "UUID nuevo por cada intención del operario; el mismo solo en reintentos automáticos (D13)."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/picking/{{orden_id}}/finalizar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "picking",
+                    "{{orden_id}}",
+                    "finalizar"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                },
+                "description": "P7: con todo confirmado. Registra el despacho por BL (irreversible, RS-69). La Nota de Entrega llega en el Paso 4."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"ORDEN_INCOMPLETA\",\n  \"mensaje\": \"Hay líneas sin completar: el Supervisor debe autorizar un cierre parcial (RS-65).\",\n  \"datos\": {\n    \"orden\": \"OS-2026-00005\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "orden_id",
+      "value": "1"
+    }
+  ]
+}

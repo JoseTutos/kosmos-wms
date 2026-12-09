@@ -30,6 +30,7 @@ use App\Http\Controllers\Web\LegalizacionController;
 use App\Http\Controllers\Web\AjusteController;
 use App\Http\Controllers\Web\EstadoLegalController;
 use App\Http\Controllers\Web\HistoricoLegalizacionController;
+use App\Http\Controllers\Web\OrdenSalidaController;
 
 /* ---------------------------------------------------------------
  | 1. Invitados
@@ -149,6 +150,25 @@ Route::middleware(['auth', 'cuenta.activa', 'cache.headers:private;no_store'])->
             Route::get('historicos/legalizaciones/{legalizacion}', [HistoricoLegalizacionController::class, 'show'])->name('historicos.legalizaciones.show');
             Route::get('historicos/legalizaciones/{legalizacion}/soporte', [HistoricoLegalizacionController::class, 'soporte'])->name('historicos.legalizaciones.soporte');
         });
+
+ // ===== Módulo 4 · Salida — CUS-013, 014 (cierre parcial) =====
+        // CUS-013 Orden de salida (O1: ANALISTA y SUPERVISOR). Sin update ni destroy: se anula y se crea otra (O10).
+        Route::middleware('role:ANALISTA,SUPERVISOR')->group(function () {
+            Route::get('ordenes-salida', [OrdenSalidaController::class, 'index'])->name('ordenes-salida.index');
+            Route::get('ordenes-salida/create', [OrdenSalidaController::class, 'create'])->name('ordenes-salida.create');
+            Route::post('ordenes-salida', [OrdenSalidaController::class, 'store'])->name('ordenes-salida.store');
+            Route::get('ordenes-salida/{ordenSalida}', [OrdenSalidaController::class, 'show'])->name('ordenes-salida.show');
+            Route::get('ordenes-salida/{ordenSalida}/nota', [OrdenSalidaController::class, 'nota'])->name('ordenes-salida.nota');
+            Route::get('ordenes-salida/{ordenSalida}/lista-picking', [OrdenSalidaController::class, 'listaPicking'])->name('ordenes-salida.lista-picking');
+            Route::patch('ordenes-salida/{ordenSalida}/anular', [OrdenSalidaController::class, 'anular'])->name('ordenes-salida.anular');
+
+            // CUS-014 acciones del Supervisor (la policy exige SUPERVISOR): P3, P10, P9
+            Route::patch('ordenes-salida/{ordenSalida}/liberar', [OrdenSalidaController::class, 'liberar'])->name('ordenes-salida.liberar');
+            Route::patch('ordenes-salida/{ordenSalida}/devolver', [OrdenSalidaController::class, 'devolver'])->name('ordenes-salida.devolver');
+            Route::patch('ordenes-salida/{ordenSalida}/cierre-parcial', [OrdenSalidaController::class, 'cerrarParcial'])->name('ordenes-salida.cierre-parcial');
+        });
+
+
         // ===== Módulo 5 · Consultas y auditoría — CUS-015 a 018 =====
         // Route::middleware('role:ANALISTA,SUPERVISOR,GERENTE')->group(function () { ... });
         // Route::middleware('role:ADMIN_SISTEMA,GERENTE')->group(function () { ... }); // bitácora

@@ -79,6 +79,11 @@ final class RenderizadoVistasTest extends TestCase
             'estado-legal.show'                => ['GERENTE', 'estado-legal.show', 'bl'],
             'historicos.legalizaciones.index'  => ['GERENTE', 'historicos.legalizaciones.index', null],
             'historicos.legalizaciones.show'   => ['GERENTE', 'historicos.legalizaciones.show', 'legalizacion'],
+
+            // Módulo 4 · Salida (CUS-013)
+            'ordenes-salida.index'  => ['ANALISTA', 'ordenes-salida.index', null],
+            'ordenes-salida.create' => ['SUPERVISOR', 'ordenes-salida.create', null],
+            'ordenes-salida.show'   => ['ANALISTA', 'ordenes-salida.show', 'ordenSalida'],
         ];
 
         
@@ -280,6 +285,29 @@ final class RenderizadoVistasTest extends TestCase
             'aforo'    => $aforo,
             'legalizacion' => $legalizacion,
             'ajuste'       => $ajuste,
+            'ordenSalida'  => $this->crearOrdenSalida($cliente, $bl, $linea),
         ];
+    }
+
+    /** Módulo 4: orden con una línea PARCIAL. El bulto no tiene pallet: la vista debe aguantarlo. */
+    private function crearOrdenSalida(Cliente $cliente, Bl $bl, \App\Models\BultoDetalle $linea): \App\Models\OrdenSalida
+    {
+        $orden = \App\Models\OrdenSalida::create([
+            'consecutivo'    => 'OS-2026-00001',
+            'cliente_id'     => $cliente->id,
+            'destinatario'   => 'Ferretería Central S.A.S.',
+            'fecha_estimada' => now()->toDateString(),
+            'usuario_id'     => $this->crearUsuario(Rol::ANALISTA)->id,
+        ]);
+
+        \App\Models\OrdenSalidaDetalle::forceCreate([
+            'orden_salida_id'     => $orden->id,
+            'bl_id'               => $bl->id,
+            'bulto_detalle_id'    => $linea->id,
+            'tipo_linea'          => 'PARCIAL',
+            'cantidad_solicitada' => '1',
+        ]);
+
+        return $orden;
     }
 }

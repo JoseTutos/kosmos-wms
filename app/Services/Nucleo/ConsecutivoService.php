@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Único que entrega consecutivos (RS-07, D8). Formatos:
  *   PLT-DDMMAA-0000 · BUL-DDMMAA-0000   periodo diario (zona kosmos.zona_horaria), máx. 9999 por día
+ *  OS-AAAA-00000                        orden de salida (N3), periodo anual, máx. 99999
  *   {CLIENTE}-{00000}                    SKU, periodo = código corto del cliente, máx. 99999
  *   {SKU}-{0000}                         serial del aforo (RS-44, D7b), periodo = SKU, máx. 9999
  *
@@ -98,6 +99,11 @@ final class ConsecutivoService
             ->format('Y');
 
         return sprintf('%s-%s-%05d', $tipo->value, $anio, $this->siguiente($tipo, $anio, self::MAX_ANUAL));
+    }
+    /** OS-AAAA-00000 (N3). La Nota de Entrega toma este número (P11). */
+        public function ordenSalida(?DateTimeInterface $fecha = null): string
+    {
+        return $this->anual(TipoConsecutivo::OS, $fecha);
     }
 
     /** DDMMAA en la zona horaria de la operación (no la del servidor). */

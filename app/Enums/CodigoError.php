@@ -109,6 +109,31 @@ enum CodigoError: string
     case AJUSTE_REFERENCIA_OTRA_LINEA = 'AJUSTE_REFERENCIA_OTRA_LINEA';
     case AJUSTE_LINEA_EN_AFORO        = 'AJUSTE_LINEA_EN_AFORO';
 
+        // ---------- Salida (CUS-013, CUS-014) ----------
+    case ORDEN_ESTADO_INVALIDO      = 'ORDEN_ESTADO_INVALIDO';
+    case ORDEN_SIN_LINEAS           = 'ORDEN_SIN_LINEAS';
+    case ORDEN_LINEA_REPETIDA       = 'ORDEN_LINEA_REPETIDA';
+    case ORDEN_OTRO_CLIENTE         = 'ORDEN_OTRO_CLIENTE';
+    case CLIENTE_SIN_DISPONIBLE     = 'CLIENTE_SIN_DISPONIBLE';
+    case CANTIDAD_SUPERA_DISPONIBLE = 'CANTIDAD_SUPERA_DISPONIBLE';
+    case BULTO_NO_COMPLETO          = 'BULTO_NO_COMPLETO';
+    case LINEA_TIPO_INVALIDO        = 'LINEA_TIPO_INVALIDO';
+    case SERIAL_NO_DISPONIBLE       = 'SERIAL_NO_DISPONIBLE';
+    case FECHA_ESTIMADA_INVALIDA    = 'FECHA_ESTIMADA_INVALIDA';
+    case MOTIVO_REQUERIDO           = 'MOTIVO_REQUERIDO';
+    case ORDEN_CON_AVANCE           = 'ORDEN_CON_AVANCE';
+    case ORDEN_TOMADA               = 'ORDEN_TOMADA';
+    case ORDEN_NO_ASIGNADA          = 'ORDEN_NO_ASIGNADA';
+    case ORDEN_INCOMPLETA           = 'ORDEN_INCOMPLETA';
+    case ORDEN_SIN_CONFIRMADOS      = 'ORDEN_SIN_CONFIRMADOS';
+    case ESCANEO_NO_EN_ORDEN        = 'ESCANEO_NO_EN_ORDEN';
+    case ESCANEO_YA_CONFIRMADO      = 'ESCANEO_YA_CONFIRMADO';
+    case ESCANEO_YA_DESPACHADO      = 'ESCANEO_YA_DESPACHADO';
+    case PALLET_MIXTO               = 'PALLET_MIXTO';
+    case CANTIDAD_SUPERA_SOLICITADA = 'CANTIDAD_SUPERA_SOLICITADA';
+    case NOTA_NO_DISPONIBLE         = 'NOTA_NO_DISPONIBLE';
+    case PALLET_CON_RESERVA         = 'PALLET_CON_RESERVA';
+
     // ---------- Núcleo de Inventario ----------
 
     case CANTIDAD_INVALIDA       = 'CANTIDAD_INVALIDA';
@@ -206,6 +231,30 @@ enum CodigoError: string
             self::AJUSTE_REFERENCIA_REQUERIDA  => 'Con el motivo Corrección de registro indique el movimiento que corrige (RS-57).',
             self::AJUSTE_REFERENCIA_OTRA_LINEA => 'El movimiento que corrige pertenece a otra línea.',
             self::AJUSTE_LINEA_EN_AFORO        => 'La línea está en aforo: solo admite un ajuste negativo de legalizadas (A2).',
+
+            self::ORDEN_ESTADO_INVALIDO      => 'La orden de salida no permite esta operación en su estado actual.',
+            self::ORDEN_SIN_LINEAS           => 'La orden de salida no tiene líneas.',
+            self::ORDEN_LINEA_REPETIDA       => 'Esa línea de bulto ya está en la orden.',
+            self::ORDEN_OTRO_CLIENTE         => 'La mercancía no pertenece al cliente de la orden.',
+            self::CLIENTE_SIN_DISPONIBLE     => 'El cliente no tiene mercancía legalizada disponible para despachar (EX-04).',
+            self::CANTIDAD_SUPERA_DISPONIBLE => 'La cantidad supera lo disponible legalizado (EX-01).',
+            self::BULTO_NO_COMPLETO          => 'El bulto no puede salir completo: tiene unidades en cuarentena, reservadas o despachadas. Use PARCIAL o SERIAL.',
+            self::LINEA_TIPO_INVALIDO        => 'El tipo de línea no corresponde a esta línea del bulto.',
+            self::SERIAL_NO_DISPONIBLE       => 'El serial no está legalizado y disponible para despachar.',
+            self::FECHA_ESTIMADA_INVALIDA    => 'La fecha estimada no puede ser anterior a hoy.',
+            self::MOTIVO_REQUERIDO           => 'Indique el motivo.',
+            self::ORDEN_CON_AVANCE           => 'La orden ya tiene mercancía confirmada: no se puede anular (RS-64).',
+            self::ORDEN_TOMADA               => 'Otro operario está haciendo el picking de esta orden.',
+            self::ORDEN_NO_ASIGNADA          => 'La orden no está asignada a usted.',
+            self::ORDEN_INCOMPLETA           => 'Hay líneas sin completar: el Supervisor debe autorizar un cierre parcial (RS-65).',
+            self::ORDEN_SIN_CONFIRMADOS      => 'No hay nada confirmado: libere y anule la orden en lugar de cerrarla parcialmente.',
+            self::ESCANEO_NO_EN_ORDEN        => 'El código escaneado no está en esta orden.',
+            self::ESCANEO_YA_CONFIRMADO      => 'Ese código ya fue confirmado.',
+            self::ESCANEO_YA_DESPACHADO      => 'Ese bulto o serial ya fue despachado.',
+            self::PALLET_MIXTO               => 'El pallet tiene bultos que no salen completos: escanee uno por uno los bultos de la orden.',
+            self::CANTIDAD_SUPERA_SOLICITADA => 'La cantidad confirmada supera la solicitada.',
+            self::NOTA_NO_DISPONIBLE         => 'La orden no tiene Nota de Entrega.',
+            self::PALLET_CON_RESERVA         => 'El pallet tiene mercancía reservada en una orden de salida: no cambia de bodega hasta despacharla o anular la orden (I14).',
 
             self::CANTIDAD_INVALIDA       => 'La cantidad debe ser mayor que cero.',
             self::CANTIDAD_INSUFICIENTE   => 'La cantidad supera lo disponible en la línea.',
